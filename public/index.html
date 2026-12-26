@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070a11">
+<title>Gold Royale — Live Trading Battles</title>
+<meta name="description" content="Real market prices, TradingView-grade charts, and head-to-head virtual trading battles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3b43c'/%3E%3Cpath d='M9 22l7-13 7 13z' fill='%232a1903'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<div class="shell">
+
+<!-- ============================= TOP BAR ============================= -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">G</span>
+    <span class="brand-txt">Gold Royale<small>Live trading battles</small></span>
+  </div>
+  <span class="spacer"></span>
+
+  <span class="chip live" id="feedChip" title="Live market feed"><span class="dot"></span><span id="feedTxt">Market live</span></span>
+
+  <div id="userArea" class="hidden" style="display:flex;align-items:center;gap:10px">
+    <span class="user-chip">
+      <span class="avatar" id="userAv">–</span>
+      <span id="userName" style="font-size:.85rem;font-weight:650"></span>
+    </span>
+    <button class="btn btn-ghost btn-sm" id="logout">Log out</button>
+  </div>
+  <div id="anonArea" style="display:flex;align-items:center;gap:10px">
+    <button class="btn btn-ghost btn-sm" id="topLogin">Log in</button>
+    <button class="btn btn-register btn-sm" id="topRegister">Register</button>
+  </div>
+</header>
+
+<!-- ============================= LANDING ============================= -->
+<section class="view on" id="viewLanding">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>Real-time forex &amp; market battles · Virtual funds</span>
+        <h1>Trade the real market.<br><span class="grad">Out-trade the room.</span></h1>
+        <p>Gold Royale puts live Gold, Bitcoin and Euro prices on a TradingView-grade chart, then lets you
+           battle every other player in the room with virtual money. Real candles, real momentum — fake money.</p>
+        <div class="hero-cta">
+          <button class="btn btn-register btn-lg" id="heroRegister"><span class="btn-ico">✦</span>Create free account</button>
+          <button class="btn btn-ghost btn-lg" id="heroLogin">Log in to battle</button>
+        </div>
+        <ul class="features">
+          <li><span class="fi">◈</span><span><b>Live candles</b>Real OHLC klines streamed straight from Binance.</span></li>
+          <li><span class="fi">⚔</span><span><b>Head-to-head</b>Share a 5-char code and out-trade everyone.</span></li>
+          <li><span class="fi">⚡</span><span><b>Market &amp; limit</b>Instant fills, or park an order at your price.</span></li>
+          <li><span class="fi">◉</span><span><b>Zero risk</b>Every trade is virtual. Only the skill is real.</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-card card">
+        <div class="hc-top">
+          <div>
+            <div style="font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--mute-2);font-weight:700">Live market</div>
+            <div style="font-weight:750;font-size:1.05rem;margin-top:3px" id="heroSymName">Gold · XAU</div>
+          </div>
+          <span class="chip live"><span class="dot"></span>Streaming</span>
+        </div>
+        <canvas class="hero-spark" id="heroSpark"></canvas>
+        <div class="hero-stats">
+          <div><span>Price</span><b class="mono" id="heroPrice">—</b></div>
+          <div><span>24h</span><b id="heroCh" class="num">—</b></div>
+          <div><span>24h High</span><b class="mono" id="heroHi">—</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
+
+  <div class="wrap">
+    <div class="foot">Gold Royale · Virtual trading only. No real money, no deposits, no withdrawals.</div>
+  </div>
+</section>
+
+<!-- ============================= AUTH ============================= -->
+<section class="view" id="viewAuth">
+  <div class="auth-wrap">
+    <aside class="auth-aside">
+      <span class="eyebrow"><span class="dot"></span>Free forever · virtual funds</span>
+      <h2>One account.<br><span class="grad">Every battle.</span></h2>
+      <p>Pick a username, protect it with a password, and you're trading the real market within a minute.</p>
+      <ul>
+        <li><span class="fi">✓</span><span>Instant registration — no email confirmation, no waiting.</span></li>
+        <li><span class="fi">✓</span><span>Private rooms up to 50 traders with a 5-character code.</span></li>
+        <li><span class="fi">✓</span><span>Ranked leaderboard with live equity and P&amp;L.</span></li>
+        <li><span class="fi">✓</span><span>Bitcoin, Gold and Euro — the same charts the exchanges use.</span></li>
+      </ul>
+    </aside>
+
+    <div class="auth-panel">
+      <div class="auth-card card">
+        <div class="tabs">
+          <button class="tab" id="tabLogin">Log in</button>
+          <button class="tab" id="tabSignup">Register</button>
+        </div>
+
+        <h3 style="font-size:1.45rem;margin-bottom:6px" id="authHead">Welcome back</h3>
+        <p style="font-size:.88rem;margin-bottom:22px" id="authSub">Log in to jump into your next battle.</p>
+
+        <div id="nameField" class="field hidden">
+          <label for="fullname">Full name</label>
+          <input class="input" id="fullname" placeholder="Muhammad Bilal" maxlength="40" autocomplete="name">
+        </div>
+        <div id="userField" class="field hidden">
+          <label for="username">Username</label>
+          <input class="input" id="username" placeholder="gold_trader" maxlength="16" autocomplete="username">
+          <div class="hint">3–16 characters. Letters, numbers and underscore. This is your name on the leaderboard.</div>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" type="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+        </div>
+
+        <button class="btn btn-register btn-block btn-lg" id="submitAuth" style="margin-top:6px">Create my account</button>
+        <p class="err" id="authErr" role="alert"></p>
+
+        <div class="auth-alt" id="authAlt">
+          <span id="authAltTxt">Already trading with us?</span>
+          <button class="link-btn" id="authSwitch">Log in instead</button>
+        </div>
+
+        <div class="auth-note">🔒 Passwords are hashed with bcrypt and never stored in plain text. All balances are virtual.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= LOBBY ============================= -->
+<section class="view" id="viewLobby">
+  <div class="wrap">
+    <div class="page-h">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Lobby</span>
+        <h1>Create a battle <span class="grad">or join one</span></h1>
+        <p>Host a room and share the code, or drop in with a code from a friend. Everyone starts with $10,000 of virtual cash.</p>
+      </div>
+      <button class="btn btn-register" id="shareBtn">✦ Copy invite</button>
+    </div>
+
+    <div class="lobby-grid">
+      <!-- create -->
+      <div class="card card-pad">
+        <div class="card-h"><h3>Create a room</h3><span class="chip" id="createHint">Step 1 of 2</span></div>
+
+        <div class="field">
+          <label>Market</label>
+          <div class="sym-grid" id="symGrid"></div>
+        </div>
+
+        <div class="field">
+          <label for="minutes">Battle length</label>
+          <div class="range-row">
+            <input type="range" id="minutes" min="0" max="11" value="1" step="1">
+            <span class="mono" id="minutesOut" style="min-width:90px;text-align:right;font-weight:700;color:var(--gold-2)">5 min</span>
+          </div>
+          <div class="presets" id="minPresets">
+            <button class="preset" data-m="1">1 min</button>
+            <button class="preset on" data-m="5">5 min</button>
+            <button class="preset" data-m="15">15 min</button>
+            <button class="preset" data-m="60">1 hour</button>
+            <button class="preset" data-m="240">4 hours</button>
+            <button class="preset" data-m="720">12 hours</button>
+            <button class="preset" data-m="1440">1 day</button>
+            <button class="preset" data-m="4320">3 days</button>
+            <button class="preset" data-m="10080">1 week</button>
+            <button class="preset" data-m="20160">2 weeks</button>
+            <button class="preset" data-m="43200">1 month</button>
+          </div>
+          <div class="custom-dur">
+            <span>Custom</span>
+            <input class="input mono" id="durVal" type="number" min="1" max="43200" value="5" aria-label="Custom battle duration">
+            <select class="input" id="durUnit" aria-label="Custom duration unit">
+              <option value="1" selected>Minutes</option>
+              <option value="60">Hours</option>
+              <option value="1440">Days</option>
+              <option value="10080">Weeks</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Starting balance</label>
+          <div class="input" style="display:flex;align-items:center;justify-content:space-between;color:var(--mute-2)">
+            <span>Every player enters with</span><b class="mono" style="color:var(--ink)">$10,000.00</b>
+          </div>
+        </div>
+
+        <button class="btn btn-register btn-block btn-lg" id="createRoom" style="margin-top:8px"><span class="btn-ico">✦</span>Create battle room</button>
+        <p class="err" id="lobbyErr" role="alert"></p>
+      </div>
+
+      <!-- join -->
+      <div class="stack">
+        <div class="card card-pad">
+          <div class="card-h"><h3>Join a room</h3><span class="chip">5-char code</span></div>
+          <div class="field">
+            <label for="code">Room code</label>
+            <input class="input mono" id="code" placeholder="X7K2M" maxlength="5" style="text-transform:uppercase;letter-spacing:.3em;font-size:1.2rem;text-align:center;font-weight:700">
+          </div>
+          <button class="btn btn-solid btn-block btn-lg" id="joinRoom">Join battle</button>
+          <p class="err" id="joinErr" role="alert"></p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-h"><h3>How it works</h3></div>
+          <ul class="rule-list">
+            <li><span class="fi">1</span><span><b>Pick your market.</b> Gold, Bitcoin or Euro — streamed live from Binance.</span></li>
+            <li><span class="fi">2</span><span><b>Everyone starts equal.</b> $10,000 virtual balance and standard forex lot sizes.</span></li>
+            <li><span class="fi">3</span><span><b>Go long or short.</b> Profit if price rises, profit if it falls.</span></li>
+            <li><span class="fi">4</span><span><b>Half your equity and you're out.</b> Last trader standing wins the room.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= GAME ============================= -->
+<section class="view" id="viewGame">
+  <div class="wrap">
+    <div class="game-head">
+      <div class="gh-sym">
+        <span class="gi" id="gIcon">Au</span>
+        <div class="gh-name">
+          <h2 id="gName">Gold</h2>
+          <div class="gsub" id="gPair">PAXG/USDT</div>
+        </div>
+      </div>
+      <div class="gh-price">
+        <div class="p" id="gPrice">—</div>
+        <div class="ch" id="gCh">—</div>
+      </div>
+      <span class="spacer"></span>
+      <div class="gh-meta" id="ghMeta">
+        <button class="chip copyable" id="gRoomChip" type="button" title="Click to copy room code">Room —</button>
+        <span class="chip state-lobby" id="gStateChip">Lobby</span>
+      </div>
+      <div class="timer" id="gTimer">--:--</div>
+      <button class="btn btn-ghost btn-sm" id="leaveRoom">Leave battle</button>
+    </div>
+
+    <div class="game-banner hidden" id="gameBanner"></div>
+
+    <div class="game-grid">
+      <!-- chart -->
+      <div class="card chart-card">
+        <div class="chart-bar">
+          <div class="tf-group" id="tfGroup">
+            <button class="tf on" data-tf="1m">1m</button>
+            <button class="tf" data-tf="5m">5m</button>
+            <button class="tf" data-tf="15m">15m</button>
+            <button class="tf" data-tf="1h">1h</button>
+            <button class="tf" data-tf="4h">4h</button>
+            <button class="tf" data-tf="1d">1d</button>
+          </div>
+          <div class="chart-tools">
+            <button class="mode-pill on" id="modeBtn" title="Switch between Pro Chart (on-chart PnL, SL/TP, drag orders) and TradingView iframe embed">Pro Chart</button>
+            <button class="icon-btn" id="typeBtn" title="Switch chart type">◫</button>
+            <button class="icon-btn" id="fitBtn" title="Reset zoom">⤢</button>
+            <button class="icon-btn" id="fsBtn" title="Fullscreen">⛶</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="chip live" id="chartState">Pro · 1m</span>
+        </div>
+        <div class="chart-wrap">
+          <div id="chart"></div>
+          <div class="chart-legend" id="chartLegend"></div>
+          <div class="quick-bar hidden" id="quickBar">
+            <button class="qb-btn qb-sell" id="qbSell" type="button"><small>SELL</small><b id="qbSellPx">—</b></button>
+            <span class="qb-lev" id="qbLev">0.10 lot</span>
+            <button class="qb-btn qb-buy" id="qbBuy" type="button"><small>BUY</small><b id="qbBuyPx">—</b></button>
+          </div>
+        </div>
+        <div class="chart-foot">
+          <div class="stat"><span>24h Change</span><b id="sCh">—</b></div>
+          <div class="stat"><span>24h High</span><b id="sHi">—</b></div>
+          <div class="stat"><span>24h Low</span><b id="sLo">—</b></div>
+          <div class="stat"><span>24h Volume</span><b id="sVol">—</b></div>
+        </div>
+      </div>
+
+      <!-- side column -->
+      <div class="side">
+        <!-- position -->
+        <div class="card card-pad">
+          <div class="pos-head">
+            <h3 style="font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700">Your position</h3>
+            <span class="tag flat" id="posTag">Flat</span>
+          </div>
+          <div id="posBody"><div class="pos-empty"><span class="pi">◇</span>No open position</div></div>
+          <div class="pos-sltp hidden" id="posSltp">
+            <div class="sltp-grid">
+              <div>
+                <label for="posTp">Take Profit</label>
+                <input class="input mono input-sm" id="posTp" type="number" step="any" placeholder="None">
+                <span class="sltp-est up" id="posTpEst"></span>
+              </div>
+              <div>
+                <label for="posSl">Stop Loss</label>
+                <input class="input mono input-sm" id="posSl" type="number" step="any" placeholder="None">
+                <span class="sltp-est down" id="posSlEst"></span>
+              </div>
+            </div>
+            <button class="btn btn-solid btn-sm btn-block" id="saveSltp" style="margin-top:8px">Update SL / TP</button>
+          </div>
+          <button class="btn btn-ghost btn-block" id="closePos" style="margin-top:12px" disabled>Close position</button>
+        </div>
+
+        <!-- ticket -->
+        <div class="card card-pad">
+          <div class="ticket-tabs">
+            <button class="tt on" data-ord="market">Market</button>
+            <button class="tt" data-ord="pending">Pending</button>
+          </div>
+
+          <div id="pendingBox" class="hidden">
+            <div class="pend-grid" id="pendGrid">
+              <button class="pend-btn on" data-kind="buy_limit" type="button"><b>Buy Limit</b><small>below price</small></button>
+              <button class="pend-btn" data-kind="sell_limit" type="button"><b>Sell Limit</b><small>above price</small></button>
+              <button class="pend-btn" data-kind="buy_stop" type="button"><b>Buy Stop</b><small>above price</small></button>
+              <button class="pend-btn" data-kind="sell_stop" type="button"><b>Sell Stop</b><small>below price</small></button>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <label for="limitPrice" style="margin:0">Trigger price</label>
+                <span class="hint" id="pendRuleHint" style="margin:0">Must be below mark</span>
+              </div>
+              <input class="input mono" id="limitPrice" type="number" step="any" placeholder="0.00">
+              <div class="pct-row" id="pendOffsets">
+                <button class="pct-chip" data-pct="-0.005" type="button">-0.5%</button>
+                <button class="pct-chip" data-pct="-0.001" type="button">-0.1%</button>
+                <button class="pct-chip" data-pct="0.001" type="button">+0.1%</button>
+                <button class="pct-chip" data-pct="0.005" type="button">+0.5%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+              <label for="lotInput" style="margin:0">Lot size</label>
+              <span class="hint" id="lotUnitHint" style="margin:0">1 lot = 100 oz</span>
+            </div>
+            <div class="lot-row">
+              <button class="lot-step" id="lotMinus" type="button" aria-label="Decrease lot">−</button>
+              <input class="input mono input-sm" id="lotInput" type="number" step="0.01" min="0.01" value="0.10">
+              <button class="lot-step" id="lotPlus" type="button" aria-label="Increase lot">+</button>
+            </div>
+            <div class="pct-row" id="lotPresets">
+              <button class="pct-chip" data-lot="0.01" type="button">0.01</button>
+              <button class="pct-chip" data-lot="0.05" type="button">0.05</button>
+              <button class="pct-chip on" data-lot="0.10" type="button">0.10</button>
+              <button class="pct-chip" data-lot="0.25" type="button">0.25</button>
+              <button class="pct-chip" data-lot="max" type="button">Max</button>
+            </div>
+          </div>
+
+          <div class="sltp-grid" style="margin-bottom:12px">
+            <div>
+              <label for="ordTp">Take Profit <span style="opacity:.55">(opt)</span></label>
+              <input class="input mono input-sm" id="ordTp" type="number" step="any" placeholder="TP price">
+            </div>
+            <div>
+              <label for="ordSl">Stop Loss <span style="opacity:.55">(opt)</span></label>
+              <input class="input mono input-sm" id="ordSl" type="number" step="any" placeholder="SL price">
+            </div>
+          </div>
+
+          <div class="order-est" id="orderEst">
+            <div><span>Volume</span><b id="estUnits">10.00 oz</b></div>
+            <div><span>Pip value</span><b id="estPipVal">$1.00 / pip</b></div>
+            <div><span>Margin required</span><b id="estMargin">$1,808.00</b></div>
+            <div><span>Free margin</span><b id="estCash">$10,000.00</b></div>
+          </div>
+          <div class="ticket-side" id="marketBtns">
+            <button class="btn btn-long" id="buyBtn"><span id="buyLbl">Buy</span><small id="buySub">—</small></button>
+            <button class="btn btn-short" id="sellBtn"><span id="sellLbl">Sell</span><small id="sellSub">—</small></button>
+          </div>
+          <button class="btn btn-block btn-lg hidden" id="placePendingBtn" style="margin:12px 0 4px">Place Buy Limit</button>
+          <div class="orders-list" id="ordersList"></div>
+        </div>
+
+        <!-- leaderboard -->
+        <div class="card card-pad">
+          <div class="card-h"><h3>Leaderboard</h3><span class="chip" id="lbCount">0</span></div>
+          <ol class="lb" id="board"></ol>
+        </div>
+
+        <!-- trade history -->
+        <div class="card card-pad hidden" id="historyCard">
+          <div class="card-h"><h3>Recent trades</h3><span class="chip" id="histCount">0</span></div>
+          <div class="trades-list" id="tradesList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">Virtual forex trading only. TradingView embed shows FXCM:XAUUSD for Gold · Pro Chart shows live on-chart Entry, P&amp;L, Pips, SL/TP &amp; draggable pending orders — not investment advice.</div>
+  </div>
+</section>
+
+</div><!-- /.shell -->
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/js/chart.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
